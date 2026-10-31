@@ -69,7 +69,7 @@ const PORTFOLIO_DATA = {
       ],
       tech: ["Python", "LangChain", "ChromaDB", "Ollama", "Streamlit", "RAG", "NLP"],
       github: "https://github.com/boughanmiyoussef/DocuMint",
-      demo: ""
+      demo: "https://documint-xu5o.onrender.com"
     },
     {
       id: "fastyolo",
@@ -85,7 +85,7 @@ const PORTFOLIO_DATA = {
       ],
       tech: ["Python", "OpenCV", "YOLOv4-Tiny", "Computer Vision", "Docker"],
       github: "https://github.com/boughanmiyoussef/FastYOLO",
-      demo: ""
+      demo: "https://fastyolo.onrender.com"
     },
     {
       id: "stocksentinel",
@@ -101,7 +101,7 @@ const PORTFOLIO_DATA = {
       ],
       tech: ["Python", "Scikit-Learn", "Pandas", "Plotly", "Streamlit", "APIs", "Render"],
       github: "https://github.com/boughanmiyoussef/StockSentinel",
-      demo: ""
+      demo: "https://stocksentinel.onrender.com"
     },
     {
       id: "bikedemand",
@@ -117,7 +117,7 @@ const PORTFOLIO_DATA = {
       ],
       tech: ["Python", "Scikit-Learn", "Optuna", "SHAP", "Time Series Analysis"],
       github: "https://github.com/boughanmiyoussef/BikeDemand",
-      demo: ""
+      demo: "https://bikedemand.onrender.com"
     },
     {
       id: "medalliondb",
