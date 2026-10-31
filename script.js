@@ -1,190 +1,243 @@
+// ==========================================================================
+// CENTRAL DATA & EMAILJS SETUP
+// ==========================================================================
 
-// This is wrapped in a guard on purpose: if the EmailJS CDN script hasn't
-// finished loading yet (or is blocked by an ad blocker), calling emailjs.init()
-// directly throws and silently kills every other script on this page --
-// including the theme toggle, mobile menu, and animations. This check
-// prevents that entire class of failure.
 (function () {
   if (typeof emailjs !== "undefined") {
     emailjs.init("RvwPUe7cVMqGE9YRS");
   } else {
-    console.warn("EmailJS did not load -- the contact form will not send until the CDN script is reachable.");
+    console.warn("EmailJS CDN not loaded.");
   }
 })();
 
-let activeNavLink = null;
+const PORTFOLIO_DATA = {
+  skills: [
+    {
+      category: "Programming Languages",
+      icon: "fa-code",
+      items: ["Python", "SQL (T-SQL)", "Bash", "C", "JavaScript"]
+    },
+    {
+      category: "Machine Learning & AI",
+      icon: "fa-brain",
+      items: ["Scikit-Learn", "XGBoost", "Feature Engineering", "Hyperparameter Tuning (Optuna)", "Time Series Forecasting", "Anomaly Detection", "NLP", "Model Interpretability (SHAP)", "Deep Learning Foundations (TensorFlow, CNNs, RNNs)"]
+    },
+    {
+      category: "Generative AI & Computer Vision",
+      icon: "fa-robot",
+      items: ["Retrieval-Augmented Generation (RAG)", "Large Language Models (LLMs)", "LangChain", "ChromaDB", "Ollama", "OpenCV", "YOLO Object Detection"]
+    },
+    {
+      category: "Data Engineering",
+      icon: "fa-database",
+      items: ["ETL Pipelines", "Apache Airflow", "DuckDB", "SQL Server", "Data Warehousing", "Medallion Architecture", "Dimensional Modeling", "Star Schema Design", "Pandas", "NumPy"]
+    },
+    {
+      category: "Tools & Infrastructure",
+      icon: "fa-server",
+      items: ["Docker", "Git", "GitHub Actions (CI)", "Pytest", "Streamlit", "REST APIs", "Linux", "Render"]
+    }
+  ],
+
+  projects: [
+    {
+      id: "dataflow",
+      title: "DataFlow",
+      subtitle: "End-to-End Local Data Pipeline & Orchestration",
+      category: "data-engineering",
+      metric: "Containerized ETL with Automated Pytest CI/CD",
+      bullets: [
+        "Built a containerized ETL pipeline in which Apache Airflow orchestrates synthetic transaction generation (Faker) and OLAP transformations in DuckDB.",
+        "Designed analytical queries and an interactive Streamlit app to explore the warehouse data.",
+        "Wrote automated tests with pytest and a GitHub Actions CI workflow that validates warehouse transformations on each push."
+      ],
+      tech: ["Apache Airflow", "DuckDB", "Streamlit", "Python", "Docker", "Pytest", "GitHub Actions"],
+      github: "https://github.com/boughanmiyoussef/DataFlow",
+      demo: ""
+    },
+    {
+      id: "documint",
+      title: "DocuMint",
+      subtitle: "Local Document Q&A with RAG",
+      category: "genai-cv",
+      metric: "Sub-5-second query response on 8GB RAM hardware",
+      bullets: [
+        "Built a Retrieval-Augmented Generation pipeline that ingests PDFs and indexes 1,500+ text chunks for semantic search.",
+        "Implemented vector similarity search with ChromaDB and ran LLMs locally through Ollama (phi3:mini, tinyllama).",
+        "Developed a Streamlit interface with drag-and-drop PDF upload.",
+        "Achieved query responses under 5 seconds on 8GB RAM hardware."
+      ],
+      tech: ["Python", "LangChain", "ChromaDB", "Ollama", "Streamlit", "RAG", "NLP"],
+      github: "https://github.com/boughanmiyoussef/DocuMint",
+      demo: ""
+    },
+    {
+      id: "fastyolo",
+      title: "FastYolo",
+      subtitle: "CPU-Only Object Detection for Edge Devices",
+      category: "genai-cv",
+      metric: "Real-time edge benchmarking via Docker simulator",
+      bullets: [
+        "Implemented real-time object detection with YOLOv4-Tiny on CPU only, targeting hardware like the Raspberry Pi 4B.",
+        "Built an edge-profile simulator that limits CPU threads and input resolution to benchmark performance without physical devices.",
+        "Created an evaluation suite measuring FPS, latency, mAP, precision, and recall on COCO validation data.",
+        "Packaged the application in Docker for reproducible inference via OpenCV's DNN module."
+      ],
+      tech: ["Python", "OpenCV", "YOLOv4-Tiny", "Computer Vision", "Docker"],
+      github: "https://github.com/boughanmiyoussef/FastYOLO",
+      demo: ""
+    },
+    {
+      id: "stocksentinel",
+      title: "StockSentinel",
+      subtitle: "Financial Anomaly Detection System",
+      category: "ml-ai",
+      metric: "40% data latency reduction via custom caching",
+      bullets: [
+        "Built an unsupervised anomaly detector for market volatility spikes using Isolation Forest and Z-scores.",
+        "Engineered RSI, rolling volatility, and volume-based indicators from financial API data.",
+        "Reduced data latency by 40% using caching, and added retry logic and a local cache fallback for data outages.",
+        "Deployed an interactive Streamlit dashboard on Render."
+      ],
+      tech: ["Python", "Scikit-Learn", "Pandas", "Plotly", "Streamlit", "APIs", "Render"],
+      github: "https://github.com/boughanmiyoussef/StockSentinel",
+      demo: ""
+    },
+    {
+      id: "bikedemand",
+      title: "BikeDemand",
+      subtitle: "Hourly Demand Forecasting Platform",
+      category: "ml-ai",
+      metric: "Achieved R² = 0.9162 and RMSE = 63.62",
+      bullets: [
+        "Built a forecasting model for hourly bike-sharing demand using cyclical (sine/cosine) time features to capture seasonality.",
+        "Validated with TimeSeriesSplit to prevent data leakage and tuned hyperparameters with Optuna.",
+        "Achieved R² of 0.9162 and RMSE of 63.62 on validation data.",
+        "Used SHAP to interpret feature importance."
+      ],
+      tech: ["Python", "Scikit-Learn", "Optuna", "SHAP", "Time Series Analysis"],
+      github: "https://github.com/boughanmiyoussef/BikeDemand",
+      demo: ""
+    },
+    {
+      id: "medalliondb",
+      title: "MedallionDB",
+      subtitle: "Data Warehouse & ETL Pipeline",
+      category: "data-engineering",
+      metric: "Bronze/Silver/Gold Star Schema Architecture",
+      bullets: [
+        "Designed a Bronze/Silver/Gold data warehouse in SQL Server, with ETL automated through T-SQL stored procedures.",
+        "Cleaned and deduplicated data in the Silver layer using window functions such as ROW_NUMBER() and standardized country and gender values.",
+        "Modeled a star schema exposed through Gold-layer views, with a documented data catalog and data quality check scripts.",
+        "Containerized SQL Server with Docker for a reproducible local environment."
+      ],
+      tech: ["SQL Server", "T-SQL", "Docker", "Medallion Architecture", "Dimensional Modeling"],
+      github: "https://github.com/boughanmiyoussef/MedallionDB",
+      demo: ""
+    }
+  ]
+};
+
+// ==========================================================================
+// APP INITIALIZATION
+// ==========================================================================
 
 document.addEventListener("DOMContentLoaded", function () {
-  document.getElementById("currentYear").textContent = new Date().getFullYear();
+  const yearEl = document.getElementById("currentYear");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-  // Each init is wrapped so one broken feature can never block the others
-  // (this is what silently killed the theme toggle before).
-  const inits = [
-    initializeThemeToggle,
-    initializeMobileMenu,
-    initializeAnimations,
-    initializeBackToTop,
-    initializeContactForm,
-    initializeNavHighlighting,
-    initializeCounters,
-    initializeTechTooltips,
-    initializeDocModals,
-    initializeCvDownloads,
-    initializeProjectFilter,
+  const routines = [
+    initThemeControl,
+    initMobileNav,
+    initScrollAnimations,
+    initBackToTopButton,
+    initContactFormHandling,
+    initPdfModals,
+    initCvValidation,
+    initProjectFiltering,
+    renderSkillsGrid,
+    renderProjectsGrid
   ];
-  inits.forEach((fn) => {
+
+  routines.forEach((fn) => {
     try { fn(); } catch (err) { console.error(`${fn.name} failed:`, err); }
   });
-
-  setTimeout(() => {
-    document.getElementById("loadingScreen").classList.add("hidden");
-  }, 1000);
 });
 
-/* ====== Counter Animation ====== */
-function initializeCounters() {
-  const counters = document.querySelectorAll('.stat h3');
-  counters.forEach(counter => {
-    const target = parseInt(counter.textContent.replace('+', '').replace('%', ''));
-    const suffix = counter.textContent.includes('%') ? '%' :
-                  counter.textContent.includes('+') ? '+' : '';
-    counter.textContent = '0' + suffix;
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          animateCounter(counter, target, suffix);
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.5 });
-    observer.observe(counter);
-  });
+// Render Skills
+function renderSkillsGrid() {
+  const container = document.getElementById("skills-container");
+  if (!container) return;
+
+  container.innerHTML = PORTFOLIO_DATA.skills.map(group => `
+    <div class="skill-box">
+      <h3><i class="fa-solid ${group.icon}"></i> ${group.category}</h3>
+      <div class="skill-pills">
+        ${group.items.map(item => `<span class="pill">${item}</span>`).join("")}
+      </div>
+    </div>
+  `).join("");
 }
 
-function animateCounter(element, target, suffix) {
-  const duration = 2000;
-  const startTime = performance.now();
-  function update(currentTime) {
-    const elapsed = currentTime - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-    const easeProgress = 1 - Math.pow(1 - progress, 3);
-    const currentValue = Math.floor(target * easeProgress);
-    element.textContent = currentValue + suffix;
-    if (progress < 1) requestAnimationFrame(update);
-    else element.textContent = target + suffix;
-  }
-  requestAnimationFrame(update);
+// Render Projects with Filtering
+function renderProjectsGrid(filter = "all") {
+  const container = document.getElementById("projects-container");
+  if (!container) return;
+
+  const filtered = filter === "all" 
+    ? PORTFOLIO_DATA.projects 
+    : PORTFOLIO_DATA.projects.filter(p => p.category === filter);
+
+  container.innerHTML = filtered.map(p => `
+    <div class="project-card">
+      <div>
+        <div class="proj-title">
+          <h3>${p.title}</h3>
+          <p class="proj-subtitle">${p.subtitle}</p>
+        </div>
+        <div class="proj-metric">⚡ ${p.metric}</div>
+        <ul class="proj-bullets">
+          ${p.bullets.map(b => `<li>${b}</li>`).join("")}
+        </ul>
+      </div>
+      <div>
+        <div class="proj-tech">
+          ${p.tech.map(t => `<span class="tech-tag">${t}</span>`).join("")}
+        </div>
+        <div class="proj-links">
+          ${p.github ? `<a href="${p.github}" target="_blank"><i class="fa-brands fa-github"></i> Code</a>` : ""}
+          ${p.demo ? `<a href="${p.demo}" target="_blank"><i class="fa-solid fa-external-link"></i> Live Demo</a>` : ""}
+        </div>
+      </div>
+    </div>
+  `).join("");
 }
 
-/* ====== Tech Tooltips ====== */
-function initializeTechTooltips() {
-  const techIcons = document.querySelectorAll('.tech-icon');
-  techIcons.forEach(icon => {
-    const tooltip = icon.getAttribute('data-tooltip');
-    if (!tooltip) return;
-    icon.addEventListener('mouseenter', () => {
-      const tooltipEl = document.createElement('div');
-      tooltipEl.className = 'tech-tooltip';
-      tooltipEl.textContent = tooltip;
-      document.body.appendChild(tooltipEl);
-      const rect = icon.getBoundingClientRect();
-      tooltipEl.style.left = rect.left + rect.width / 2 + 'px';
-      tooltipEl.style.top = rect.top - 10 + 'px';
-      tooltipEl.style.transform = 'translate(-50%, -100%)';
-      icon._tooltip = tooltipEl;
-    });
-    icon.addEventListener('mouseleave', () => {
-      if (icon._tooltip) {
-        document.body.removeChild(icon._tooltip);
-        icon._tooltip = null;
-      }
-    });
-  });
-}
+// Project Filter Buttons
+function initProjectFiltering() {
+  const buttons = document.querySelectorAll(".tab-btn");
+  if (!buttons.length) return;
 
-/* ====== Navbar Highlighting ====== */
-function initializeNavHighlighting() {
-  const navLinks = document.querySelectorAll('.nav-link');
-  const sections = document.querySelectorAll('section[id]');
-  setActiveNavLink(navLinks[0]);
-
-  navLinks.forEach(link => {
-    link.addEventListener('click', function (e) {
-      e.preventDefault();
-      const targetSection = document.querySelector(this.getAttribute('href'));
-      if (targetSection) {
-        window.scrollTo({ top: targetSection.offsetTop - 80, behavior: 'smooth' });
-        setActiveNavLink(this);
-      }
-    });
-  });
-
-  window.addEventListener('scroll', () => {
-    let current = '';
-    sections.forEach(section => {
-      const sectionTop = section.offsetTop - 100;
-      if (window.pageYOffset >= sectionTop && window.pageYOffset < sectionTop + section.clientHeight) {
-        current = section.getAttribute('id');
-      }
-    });
-    if (current) {
-      const currentLink = document.querySelector(`.nav-link[href="#${current}"]`);
-      if (currentLink && currentLink !== activeNavLink) setActiveNavLink(currentLink);
-    }
-  });
-}
-
-function setActiveNavLink(link) {
-  if (activeNavLink) activeNavLink.classList.remove('active');
-  link.classList.add('active');
-  activeNavLink = link;
-}
-
-/* ====== Section Reveal Animations ====== */
-function initializeAnimations() {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) entry.target.classList.add("visible");
-    });
-  }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
-  document.querySelectorAll(".section").forEach((section) => observer.observe(section));
-}
-
-/* ====== Mobile Menu ====== */
-function initializeMobileMenu() {
-  const menuToggle = document.querySelector(".menu-toggle");
-  const navLinks = document.querySelector(".nav-links");
-  menuToggle.addEventListener("click", () => {
-    navLinks.classList.toggle("active");
-    menuToggle.setAttribute("aria-expanded", menuToggle.getAttribute("aria-expanded") === "true" ? "false" : "true");
-  });
-  document.querySelectorAll(".nav-links a").forEach((link) => {
-    link.addEventListener("click", () => {
-      navLinks.classList.remove("active");
-      menuToggle.setAttribute("aria-expanded", "false");
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      buttons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const filterValue = btn.getAttribute("data-filter");
+      renderProjectsGrid(filterValue);
     });
   });
 }
 
-/* ====== Back to Top ====== */
-function initializeBackToTop() {
-  const backToTopBtn = document.getElementById("backToTop");
-  window.addEventListener("scroll", () => {
-    backToTopBtn.classList.toggle("show", window.pageYOffset > 300);
-  });
-  backToTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-}
-
-/* ====== Contact Form (EmailJS) ====== */
-function initializeContactForm() {
-  const contactForm = document.getElementById("contactForm");
-  const formMessage = document.getElementById("formMessage");
+// Contact Form EmailJS routing to yussefboughanmy@gmail.com
+function initContactFormHandling() {
+  const form = document.getElementById("contactForm");
+  const feedback = document.getElementById("formMessage");
   const submitBtn = document.getElementById("submitBtn");
-  if (!contactForm) return;
+  if (!form) return;
 
-  contactForm.addEventListener("submit", async function (e) {
+  form.addEventListener("submit", async function (e) {
     e.preventDefault();
-    const formData = {
+    const data = {
       from_name: document.getElementById("name").value,
       from_email: document.getElementById("email").value,
       subject: document.getElementById("subject").value,
@@ -193,184 +246,178 @@ function initializeContactForm() {
 
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-    formMessage.style.display = "none";
+    feedback.style.display = "none";
 
     try {
-      await emailjs.send("service_od1o2ai", "template_zfrcsn8", formData);
-      formMessage.textContent = "Thank you! Your message has been sent successfully.";
-      formMessage.className = "form-message success";
-      formMessage.style.display = "block";
-      contactForm.reset();
-    } catch (error) {
-      console.error("EmailJS Error:", error);
-      formMessage.textContent =
-        "Oops! Something went wrong. Please try again or email me directly at yussefboughanmy@gmail.com";
-      formMessage.className = "form-message error";
-      formMessage.style.display = "block";
+      await emailjs.send("service_od1o2ai", "template_zfrcsn8", data);
+      feedback.textContent = "Thank you! Your message has been sent successfully.";
+      feedback.className = "form-feedback success";
+      feedback.style.display = "block";
+      form.reset();
+    } catch (err) {
+      console.error("EmailJS Error:", err);
+      feedback.textContent = "Oops! Something went wrong. Please email directly at yussefboughanmy@gmail.com";
+      feedback.className = "form-feedback error";
+      feedback.style.display = "block";
     } finally {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
-      setTimeout(() => { formMessage.style.display = "none"; }, 10000);
+      submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Message';
+      setTimeout(() => { feedback.style.display = "none"; }, 8000);
     }
   });
 }
 
-/* ====== Document Modal (certificates / diploma inline viewer) ====== */
-function initializeDocModals() {
+// PDF Modal Viewer
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+function initPdfModals() {
   const overlay = document.getElementById("docModalOverlay");
-  const modalTitle = document.getElementById("docModalTitle");
-  const modalBody = document.getElementById("docModalBody");
+  const titleEl = document.getElementById("docModalTitle");
+  const bodyEl = document.getElementById("docModalBody");
   const closeBtn = document.getElementById("docModalClose");
   if (!overlay) return;
 
   document.querySelectorAll("[data-doc-src]").forEach((trigger) => {
     trigger.addEventListener("click", (e) => {
       e.preventDefault();
-      const src = trigger.getAttribute("data-doc-src");
-      const title = trigger.getAttribute("data-doc-title") || "Document";
-      openDocModal(src, title, modalTitle, modalBody, overlay);
+      const path = trigger.getAttribute("data-doc-src");
+      const name = trigger.getAttribute("data-doc-title") || "Document";
+      openPdfModal(path, name, titleEl, bodyEl, overlay);
     });
   });
 
-  closeBtn.addEventListener("click", () => closeDocModal(overlay, modalBody));
+  closeBtn.addEventListener("click", () => closePdfModal(overlay, bodyEl));
   overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) closeDocModal(overlay, modalBody);
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && overlay.classList.contains("open")) closeDocModal(overlay, modalBody);
+    if (e.target === overlay) closePdfModal(overlay, bodyEl);
   });
 }
 
-// PDF.js worker (required for PDF.js to parse files off the main thread)
-if (window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-}
-
-function openDocModal(src, title, modalTitle, modalBody, overlay) {
-  modalTitle.textContent = title;
-  modalBody.innerHTML = `<div class="doc-modal-loading"><i class="fas fa-spinner fa-spin"></i> Loading...</div>`;
+function openPdfModal(path, name, titleEl, bodyEl, overlay) {
+  titleEl.textContent = name;
+  bodyEl.innerHTML = `<div class="modal-info-msg"><i class="fas fa-spinner fa-spin"></i> Loading Document...</div>`;
   overlay.classList.add("open");
   document.body.style.overflow = "hidden";
 
   if (!window.pdfjsLib) {
-    modalBody.innerHTML = `
-      <div class="doc-modal-fallback">
-        <i class="fas fa-exclamation-circle" style="font-size: 2rem;"></i>
-        <p>Viewer failed to load. <a href="${src}" target="_blank">Open the file directly</a> instead.</p>
-      </div>`;
+    bodyEl.innerHTML = `<div class="modal-info-msg"><p>Viewer failed. <a href="${path}" target="_blank">Open file directly</a>.</p></div>`;
     return;
   }
 
-  // Renders the PDF's first page onto a <canvas> -- this looks like a plain
-  // image (no toolbar, no "open with" browser chrome) and needs nothing
-  // from you except the original PDF at this path.
-  pdfjsLib.getDocument(src).promise
+  pdfjsLib.getDocument(path).promise
     .then((pdf) => pdf.getPage(1))
     .then((page) => {
-      const containerWidth = modalBody.clientWidth || 800;
-      const baseViewport = page.getViewport({ scale: 1 });
-      const scale = Math.min((containerWidth - 40) / baseViewport.width, 2.5);
+      const containerWidth = bodyEl.clientWidth || 700;
+      const baseVp = page.getViewport({ scale: 1 });
+      const scale = Math.min((containerWidth - 40) / baseVp.width, 2.0);
       const viewport = page.getViewport({ scale });
 
       const canvas = document.createElement("canvas");
-      canvas.className = "doc-modal-canvas";
+      canvas.className = "pdf-render-canvas";
       canvas.width = viewport.width;
       canvas.height = viewport.height;
       const ctx = canvas.getContext("2d");
 
-      modalBody.innerHTML = "";
-      modalBody.appendChild(canvas);
+      bodyEl.innerHTML = "";
+      bodyEl.appendChild(canvas);
 
       return page.render({ canvasContext: ctx, viewport }).promise;
     })
     .catch((err) => {
       console.error("PDF render error:", err);
-      modalBody.innerHTML = `
-        <div class="doc-modal-fallback">
-          <i class="fas fa-file-pdf" style="font-size: 2rem;"></i>
-          <p>Document not found yet at <code>${src}</code>.<br>Add your exported PDF to your repo at that exact path to enable this preview.</p>
-        </div>`;
+      bodyEl.innerHTML = `<div class="modal-info-msg"><p>Document not found yet at <code>${path}</code>.<br>Place your exported PDF file in your repo at that path to preview it.</p></div>`;
     });
 }
 
-function closeDocModal(overlay, modalBody) {
+function closePdfModal(overlay, bodyEl) {
   overlay.classList.remove("open");
   document.body.style.overflow = "";
-  modalBody.innerHTML = "";
+  bodyEl.innerHTML = "";
 }
 
-/* ====== CV Download Buttons ======
-   These buttons use the `download` attribute, which only works if the href
-   points to a real file served from the same site (or a CORS-friendly host).
-   Right now they point to /cv/Youssef_Boughanmi_CV_EN.pdf and _FR.pdf --
-   drop your exported PDFs at those paths in your repo and these will work
-   with zero further changes. Until then, clicking shows a friendly toast
-   instead of a silent failure or a broken navigation. */
-function initializeCvDownloads() {
+// CV Download Validation
+function initCvValidation() {
   document.querySelectorAll("[data-cv-download]").forEach((btn) => {
     btn.addEventListener("click", async (e) => {
       const href = btn.getAttribute("href");
       try {
         const res = await fetch(href, { method: "HEAD" });
         if (!res.ok) throw new Error("missing");
-        // File exists -- let the default download behavior proceed.
       } catch (err) {
         e.preventDefault();
-        showToast(`CV file not found yet at ${href}. Add your exported PDF to that path to enable this download.`);
+        showToast(`CV file not found at ${href}. Add your PDF to that path to enable download.`);
       }
     });
   });
 }
 
-function showToast(message) {
-  let toast = document.getElementById("appToast");
-  if (!toast) {
-    toast = document.createElement("div");
-    toast.id = "appToast";
-    toast.className = "toast";
-    document.body.appendChild(toast);
+function showToast(msg) {
+  let t = document.getElementById("editorialToast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "editorialToast";
+    t.className = "editorial-toast";
+    document.body.appendChild(t);
   }
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(toast._timer);
-  toast._timer = setTimeout(() => toast.classList.remove("show"), 4500);
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 4000);
 }
 
-/* ====== Dark / Light Mode Toggle ====== */
-function initializeThemeToggle() {
-  const toggle = document.getElementById("themeToggle");
-  if (!toggle) return;
+// Theme Toggle
+function initThemeControl() {
+  const btn = document.getElementById("themeToggle");
+  if (!btn) return;
 
-  const saved = localStorage.getItem("theme");
-  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const initial = saved || (prefersDark ? "dark" : "light");
-  document.documentElement.setAttribute("data-theme", initial);
+  const saved = localStorage.getItem("editorial_theme") || "light";
+  document.documentElement.setAttribute("data-theme", saved);
+  updateThemeIcon(saved);
 
-  toggle.addEventListener("click", () => {
+  btn.addEventListener("click", () => {
     const current = document.documentElement.getAttribute("data-theme") || "light";
     const next = current === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem("theme", next);
+    localStorage.setItem("editorial_theme", next);
+    updateThemeIcon(next);
   });
 }
 
-/* ====== Projects filter (Featured / More) ====== */
-function initializeProjectFilter() {
-  const buttons = document.querySelectorAll(".projects-subnav button");
-  const moreSection = document.getElementById("moreProjects");
-  if (!buttons.length || !moreSection) return;
+function updateThemeIcon(theme) {
+  const icon = document.getElementById("themeIcon");
+  if (!icon) return;
+  icon.className = theme === "dark" ? "fa-solid fa-sun" : "fa-solid fa-moon";
+}
 
-  buttons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      buttons.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const target = btn.getAttribute("data-target");
-      if (target === "more") {
-        moreSection.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else {
-        document.getElementById("featuredProjects").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+// Scroll Reveal Animations
+function initScrollAnimations() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) entry.target.classList.add("visible");
     });
+  }, { threshold: 0.1 });
+  document.querySelectorAll(".section-block").forEach((sec) => observer.observe(sec));
+}
+
+// Mobile Nav Menu
+function initMobileNav() {
+  const toggle = document.querySelector(".mobile-toggle");
+  const menu = document.querySelector(".nav-menu");
+  if (!toggle || !menu) return;
+
+  toggle.addEventListener("click", () => menu.classList.toggle("active"));
+  document.querySelectorAll(".nav-menu a").forEach((a) => {
+    a.addEventListener("click", () => menu.classList.remove("active"));
   });
+}
+
+// Sticky Back to Top
+function initBackToTopButton() {
+  const btn = document.getElementById("backToTop");
+  if (!btn) return;
+  window.addEventListener("scroll", () => {
+    btn.classList.toggle("show", window.pageYOffset > 300);
+  });
+  btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 }
