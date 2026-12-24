@@ -30,7 +30,7 @@ const PORTFOLIO_DATA = {
     {
       category: "Data Engineering",
       icon: "fa-database",
-      items: ["ETL Pipelines", "Apache Airflow", "DuckDB", "SQL Server", "Data Warehousing", "Medallion Architecture", "Dimensional Modeling", "Star Schema Design", "Pandas", "NumPy"]
+      items: ["ETL Pipelines", "Apache Airflow", "DuckDB", "DuckLake", "dbt", "SQL Server", "Data Warehousing", "Medallion Architecture", "Dimensional Modeling", "Star Schema Design", "Pandas", "NumPy"]
     },
     {
       category: "Tools & Infrastructure",
@@ -120,6 +120,22 @@ const PORTFOLIO_DATA = {
       demo: "https://bikedemand.onrender.com"
     },
     {
+      id: "retaillakehouse",
+      title: "RetailLakehouse",
+      subtitle: "End-to-End Lakehouse Analytics Platform on Real E-Commerce Data",
+      category: "data-engineering",
+      metric: "23 dbt models, 68 passing data tests & time-travel snapshots",
+      bullets: [
+        "Built a local Bronze/Silver/Gold lakehouse on the real Olist Brazilian e-commerce dataset (~100K orders), storing Parquet tables with snapshot time travel via DuckLake and DuckDB.",
+        "Engineered a star schema with two fact tables at proper grains and handled real-world data issues (deduplicating reviews on composite keys, reducing 1M+ geolocation rows to 19K zip prefixes, and preserving leading zeros).",
+        "Validated every layer with 68 dbt data tests (including silver-to-gold reconciliation), 15 pytest unit tests, and automated GitHub Actions CI running on a synthetic sample.",
+        "Deployed an interactive Streamlit dashboard on Render reading an anonymized Gold-layer snapshot, revealing that late deliveries average 2.27/5 vs. 4.29/5 for on-time orders."
+      ],
+      tech: ["Python", "SQL", "DuckDB", "DuckLake", "dbt", "Streamlit", "Plotly", "Pytest", "GitHub Actions", "Render"],
+      github: "https://github.com/boughanmiyoussef/RetailLakehouse",
+      demo: "https://retaillakehouse.onrender.com"
+    },
+    {
       id: "medalliondb",
       title: "MedallionDB",
       subtitle: "Data Warehouse & ETL Pipeline",
@@ -131,6 +147,7 @@ const PORTFOLIO_DATA = {
         "Modeled a star schema exposed through Gold-layer views, with a documented data catalog and data quality check scripts.",
         "Containerized SQL Server with Docker for a reproducible local environment."
       ],
+    
       tech: ["SQL Server", "T-SQL", "Docker", "Medallion Architecture", "Dimensional Modeling"],
       github: "https://github.com/boughanmiyoussef/MedallionDB",
       demo: ""
